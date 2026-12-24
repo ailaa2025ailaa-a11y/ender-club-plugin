@@ -1,0 +1,39 @@
+name: Build MegaPvPHub
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract zip if present
+        run: |
+          if [ -f MegaPvPHub.zip ]; then
+            unzip -o MegaPvPHub.zip -d project
+          else
+            mkdir -p project
+            cp -r pom.xml src project/
+          fi
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Build with Maven
+        working-directory: project
+        run: mvn -B clean package
+
+      - name: Upload JAR artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MegaPvPHub-jar
+          path: project/target/MegaPvPHub-1.0.0.jar
+          
